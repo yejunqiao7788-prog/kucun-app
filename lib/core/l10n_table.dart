@@ -227,6 +227,8 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'ord_picked': <String>['已拣', 'Picked', 'Комплектовано', 'Đã soạn'],
   'ord_pick_filter': <String>['按 SKU、名称或分类过滤', 'Filter by SKU, name or category', 'Фільтр за артикулом, назвою чи категорією', 'Lọc theo SKU, tên hoặc nhóm'],
   'ord_pick_no_match': <String>['没有匹配的明细行', 'No matching items', 'Немає відповідних позицій', 'Không có dòng khớp'],
+  'ord_pick_clear_all': <String>['清除标记', 'Clear marks', 'Зняти позначки', 'Xóa đánh dấu'],
+  'ord_pick_clear_all_confirm': <String>['这会一次清掉本单所有已拣标记，只能重新逐行勾选', 'This wipes every picked mark on the order at once — you would have to re-check each line', 'Будуть зняті всі позначки цього замовлення — комплектувати доведеться заново', 'Xóa toàn bộ đánh dấu soạn của đơn này, phải tick lại từng dòng'],
   'ord_payment': <String>['收款', 'Payment', 'Оплата', 'Thu tiền'],
   'ord_paid': <String>['已收', 'Paid', 'Отримано', 'Đã thu'],
   'ord_payable': <String>['应收', 'Payable', 'До сплати', 'Phải thu'],

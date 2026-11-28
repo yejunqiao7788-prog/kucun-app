@@ -288,6 +288,8 @@ class L10n {
   String get ordPicked => raw('ord_picked');
   String get ordPickFilter => raw('ord_pick_filter');
   String get ordPickNoMatch => raw('ord_pick_no_match');
+  String get ordPickClearAll => raw('ord_pick_clear_all');
+  String get ordPickClearAllConfirm => raw('ord_pick_clear_all_confirm');
   String get ordPayment => raw('ord_payment');
   String get ordPaid => raw('ord_paid');
   String get ordPayable => raw('ord_payable');

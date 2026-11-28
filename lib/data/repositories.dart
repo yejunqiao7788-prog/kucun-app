@@ -474,6 +474,8 @@ class OrderRepo {
 
   /// 一次写一行：`{order_id, item_index, picked_count, max_quantity}`。
   /// `picked_count` 是绝对值且被服务端夹到 `max_quantity`，传 0 即清除该行标记。
+  /// 单行 DELETE 路由（`/picking-marks/:orderId/:itemIndex`）在服务端被
+  /// `requireUuid` 卡在 UUID 上，`item_index` 是下标恒不合法，别接。
   Future<Object?> savePickingMark({
     required String orderId,
     required int itemIndex,
@@ -490,9 +492,6 @@ class OrderRepo {
         },
         tenantId: tenant(),
       );
-
-  Future<Object?> clearPickingMark(String orderId, int itemIndex) =>
-      api.delete('/picking-marks/$orderId/$itemIndex', tenantId: tenant());
 
   Future<Object?> clearPickingMarksForOrder(String orderId) =>
       api.delete('/picking-marks/order/$orderId', tenantId: tenant());

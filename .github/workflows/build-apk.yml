@@ -44,9 +44,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v2.1.15
-          name: "TorgSeek库存 v2.1.15"
-          body: "备货清单好翻了：明细超过 6 行时长单出现过滤框，按 SKU、名称或分类就地筛选（纯本地，不走网络），没匹配时提示「没有匹配的明细行」；进度小计仍按整单算，筛掉几行都不改账。每行名称后面补上分类（名称 · 分类），和下面明细行同一口径 —— 大单拣货不用逐行认脸了。"
+          tag_name: v2.1.16
+          name: "TorgSeek库存 v2.1.16"
+          body: "备货勾选修了两件事，又添了一把保险：一、减到未标记修好了 —— 之前把数字减回 0 时那次清除请求打在服务端一条恒被拒的路由上，标记总是被弹回来，现在和网页端走同一条通路（保存时直接传 0，由服务端删这行），装上就能减干净。二、备货清单标题右侧新增「清除标记」，只在已有勾选时出现，点了先弹窗确认再一次清掉整单标记 —— 防的就是误触一下把辛苦勾好的全没了。另外服务端补了删明细行后标记自动跟位（这半在主项目，随主项目部署生效）。"
           files: build/app/outputs/flutter-apk/app-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

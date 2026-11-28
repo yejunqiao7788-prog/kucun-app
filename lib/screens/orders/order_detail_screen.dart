@@ -145,16 +145,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final Future<void> prev = _markQueue[index] ?? Future<void>.value();
     final Future<void> task = prev.then((_) async {
       try {
-        if (quantity <= 0) {
-          await _repos.orders.clearPickingMark(order.id, index);
-        } else {
-          await _repos.orders.savePickingMark(
-            orderId: order.id,
-            itemIndex: index,
-            pickedCount: quantity,
-            maxQuantity: max,
-          );
-        }
+        // picked_count 传 0 由服务端折成删除该行（网页端勾选同一条通路）。
+        // 别改回 DELETE /picking-marks/:orderId/:index —— 那条路由对 item_index
+        // 做 requireUuid，小整数恒被 400 拒掉，减到未标记就会静默失败再被回滚。
+        await _repos.orders.savePickingMark(
+          orderId: order.id,
+          itemIndex: index,
+          pickedCount: quantity,
+          maxQuantity: max,
+        );
       } on Object catch (error) {
         // 只有最新一次意图的失败才需要处理：中间失败会被后续写覆盖（绝对值契约）
         if (!mounted || _markSeq[index] != seq) return;
@@ -192,6 +191,28 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           () => _repos.orders.setPickingList(_order!.id, visible),
         );
       });
+
+  /// 整单消除标记：弹窗确认防误按；先排在途的逐行勾选之后再清，
+  /// 免得旧计数在清除请求之后又落回服务端。走的是有效路由
+  /// `DELETE /picking-marks/order/:orderId`（第二参是 UUID，校验得过）。
+  Future<void> _clearAllMarks() async {
+    final AppState app = AppState.of(context);
+    final Order order = _order!;
+    final bool sure = await confirmAction(
+      context,
+      title: app.l10n.ordPickClearAll,
+      message: app.l10n.ordPickClearAllConfirm,
+      confirmLabel: app.l10n.ordPickClearAll,
+      destructive: true,
+    );
+    if (!sure || !mounted) return;
+    await _run(() async {
+      await Future.wait(_markQueue.values);
+      await app.guardWrite<void>(
+        () => _repos.orders.clearPickingMarksForOrder(order.id),
+      );
+    });
+  }
 
   // ------------------------------------------------------------ 明细
 
@@ -486,6 +507,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               marks: _marks,
               l10n: l10n,
               onPicked: _setPicked,
+              onClearAll: _clearAllMarks,
             ),
             const VGap(14),
           ] else if (draft && app.canWrite)
@@ -711,12 +733,14 @@ class _PickingCard extends StatefulWidget {
     required this.marks,
     required this.l10n,
     required this.onPicked,
+    required this.onClearAll,
   });
 
   final Order order;
   final Map<int, PickingMark> marks;
   final L10n l10n;
   final Future<void> Function(int index, int picked, int max) onPicked;
+  final VoidCallback onClearAll;
 
   @override
   State<_PickingCard> createState() => _PickingCardState();
@@ -768,6 +792,10 @@ class _PickingCardState extends State<_PickingCard> {
             title: l10n.ordPickingList,
             accent: AppInk.showroom,
             subtitle: '${l10n.ordPicked} ${Fmt.count(done)}/${Fmt.count(total)}',
+            // 只有已经勾了行才给消除入口，空清单没有可清的东西。
+            trailing: marks.isEmpty
+                ? null
+                : TextAction(label: l10n.ordPickClearAll, onPressed: widget.onClearAll),
           ),
           if (items.length > _searchThreshold) ...<Widget>[
             const VGap(8),
