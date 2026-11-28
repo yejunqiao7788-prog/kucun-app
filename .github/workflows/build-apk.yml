@@ -44,9 +44,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v2.1.14
-          name: "TorgSeek库存 v2.1.14"
-          body: "备货勾选提速：订单详情备货清单里点 +/- 标记，数字与勾号立即变化，保存在后台完成 —— 不再等一整趟网络往返，连点次次生效，两行分点互不阻塞（旧版一个保存在路上其它点击全被吞）。同一行的写按顺序排队防乱序；失败以服务端为准只回滚那一行。离线点按提示写入被挡、数字不动。服务端与网页端零改动，与主项目 OrderDetail.tsx 同一套乐观更新形状。"
+          tag_name: v2.1.15
+          name: "TorgSeek库存 v2.1.15"
+          body: "备货清单好翻了：明细超过 6 行时长单出现过滤框，按 SKU、名称或分类就地筛选（纯本地，不走网络），没匹配时提示「没有匹配的明细行」；进度小计仍按整单算，筛掉几行都不改账。每行名称后面补上分类（名称 · 分类），和下面明细行同一口径 —— 大单拣货不用逐行认脸了。"
           files: build/app/outputs/flutter-apk/app-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

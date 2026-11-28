@@ -286,6 +286,8 @@ class L10n {
   String get ordShowInPicking => raw('ord_show_in_picking');
   String get ordPickingList => raw('ord_picking_list');
   String get ordPicked => raw('ord_picked');
+  String get ordPickFilter => raw('ord_pick_filter');
+  String get ordPickNoMatch => raw('ord_pick_no_match');
   String get ordPayment => raw('ord_payment');
   String get ordPaid => raw('ord_paid');
   String get ordPayable => raw('ord_payable');

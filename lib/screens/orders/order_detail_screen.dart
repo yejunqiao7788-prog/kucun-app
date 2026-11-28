@@ -705,7 +705,7 @@ class _ItemRow extends StatelessWidget {
   }
 }
 
-class _PickingCard extends StatelessWidget {
+class _PickingCard extends StatefulWidget {
   const _PickingCard({
     required this.order,
     required this.marks,
@@ -719,13 +719,45 @@ class _PickingCard extends StatelessWidget {
   final Future<void> Function(int index, int picked, int max) onPicked;
 
   @override
+  State<_PickingCard> createState() => _PickingCardState();
+}
+
+class _PickingCardState extends State<_PickingCard> {
+  final TextEditingController _filter = TextEditingController();
+  String _query = '';
+
+  // 小单加搜索框纯属视觉负担，行数多了过滤才有价值。
+  static const int _searchThreshold = 6;
+
+  @override
+  void dispose() {
+    _filter.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final Order order = widget.order;
+    final L10n l10n = widget.l10n;
+    final Map<int, PickingMark> marks = widget.marks;
     final List<OrderItem> items = order.items;
     final int total = items.fold<int>(0, (int sum, OrderItem item) => sum + item.quantity);
+    // 进度小计按整单算：筛选只减行、不改账，item_index 也仍是原始下标。
     final int done = <int>[
       for (int index = 0; index < items.length; index++)
         (marks[index]?.pickedCount ?? 0).clamp(0, items[index].quantity),
     ].fold<int>(0, (int sum, int value) => sum + value);
+
+    final String q = _query.trim().toLowerCase();
+    final bool showName = AppState.of(context).productNameVisible;
+    final List<int> visible = <int>[
+      for (int index = 0; index < items.length; index++)
+        if (q.isEmpty ||
+            items[index].productSku.toLowerCase().contains(q) ||
+            (showName && items[index].productName.toLowerCase().contains(q)) ||
+            (items[index].categoryName ?? '').toLowerCase().contains(q))
+          index,
+    ];
 
     return AppCard(
       accent: AppInk.showroom,
@@ -737,12 +769,24 @@ class _PickingCard extends StatelessWidget {
             accent: AppInk.showroom,
             subtitle: '${l10n.ordPicked} ${Fmt.count(done)}/${Fmt.count(total)}',
           ),
-          for (int index = 0; index < items.length; index++)
-            _PickingLine(
-              item: items[index],
-              picked: (marks[index]?.pickedCount ?? 0).clamp(0, items[index].quantity),
-              onChanged: (int value) => onPicked(index, value, items[index].quantity),
+          if (items.length > _searchThreshold) ...<Widget>[
+            const VGap(8),
+            SearchField(
+              controller: _filter,
+              hintText: l10n.ordPickFilter,
+              onChanged: (String value) => setState(() => _query = value),
             ),
+          ],
+          if (visible.isEmpty) ...<Widget>[
+            const VGap(8),
+            Text(l10n.ordPickNoMatch, style: Theme.of(context).textTheme.bodySmall),
+          ] else
+            for (final int index in visible)
+              _PickingLine(
+                item: items[index],
+                picked: (marks[index]?.pickedCount ?? 0).clamp(0, items[index].quantity),
+                onChanged: (int value) => widget.onPicked(index, value, items[index].quantity),
+              ),
         ],
       ),
     );
@@ -780,6 +824,8 @@ class _PickingLine extends StatelessWidget {
               size: IdentitySize.sm,
               struck: done,
               showName: AppState.of(context).productNameVisible,
+              // 分类跟在名称后，与明细行同一口径（名称 · 分类）。
+              secondary: (item.categoryName ?? '').isEmpty ? null : item.categoryName,
             ),
           ),
           const HGap(6),
