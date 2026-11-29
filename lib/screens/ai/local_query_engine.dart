@@ -23,6 +23,7 @@ class LocalResult {
   const LocalResult({
     required this.kind,
     this.title = '',
+    this.heading = '',
     this.note = '',
     this.count = 0,
     this.products = const <InventoryRow>[],
@@ -34,6 +35,10 @@ class LocalResult {
   final LocalKind kind;
   final String title;
 
+  /// 订单结果的网页同款标题（`ai_local.ts` 各分支的 🚚/📥/🗒 那行），
+  /// 文本块直接复用；没匹配到意图分支时为空串。
+  final String heading;
+
   /// 副标题：日期区间、关键词这类上下文。
   final String note;
   final int count;
@@ -41,6 +46,40 @@ class LocalResult {
   final List<Order> orders;
   final List<OperationLog> logs;
   final Map<String, String> stats;
+}
+
+// ——— 网页端同款纯文本块（`ai_local.ts` answerOrders 的逐字复刻） ———
+
+List<String> _orderCardsText(List<Order> orders) => orders.map((Order o) {
+      final List<OrderItem> items = o.items;
+      // 读原始键：网页端无客户的单不拼「 · xxx」，不能用带「未指定客户」兜底的 getter。
+      final String custName = (o.asString('customer_name') ?? '').trim();
+      final String cust = custName.isEmpty ? '' : ' · $custName';
+      final String note = (o.notes ?? '').trim();
+      final String tail = note.isEmpty ? '' : '\n  备注：$note';
+      final String lines = items
+          .map((OrderItem it) => '    · ${it.productName}（${it.productSku}） × ${it.quantity}')
+          .join('\n');
+      return '📄 ${o.orderNumber}$cust\n  ${items.length} 项 · ${o.totalQuantity} 件$tail\n$lines';
+    }).toList(growable: false);
+
+String _ordersSummaryText(List<Order> orders) =>
+    '共 ${orders.length} 单 · ${orders.fold<int>(0, (int s, Order o) => s + o.totalQuantity)} 件\n\n'
+    '${_orderCardsText(orders).join('\n\n')}';
+
+/// [heading] 是引擎按意图给的那行标题（🚚/📥/🗒/📅）。「一览」两类和网页端一样
+/// 分 出库/入库 两段、子段不重复标题；单一类型直接标题 + 汇总 + 明细。
+String shipText(String heading, List<Order> orders) {
+  if (heading.isEmpty) return '';
+  if (!heading.contains('一览')) {
+    return orders.isEmpty
+        ? '$heading\n\n— 无数据 —'
+        : '$heading\n\n${_ordersSummaryText(orders)}';
+  }
+  final List<Order> out = orders.where((Order o) => o.type == OrderType.outbound).toList(growable: false);
+  final List<Order> inb = orders.where((Order o) => o.type == OrderType.inbound).toList(growable: false);
+  return '$heading\n\n— 出库 —\n${out.isEmpty ? '无' : _ordersSummaryText(out)}\n\n'
+      '— 入库 —\n${inb.isEmpty ? '无' : _ordersSummaryText(inb)}';
 }
 
 class LocalQueryEngine {
@@ -76,22 +115,25 @@ class LocalQueryEngine {
       return _low();
     }
     if (_outTodayIntent.hasMatch(s)) {
-      return _ordersOn(Fmt.isoDate(today), Fmt.isoDate(today), OrderType.outbound);
+      final String d = Fmt.isoDate(today);
+      return _ordersOn(d, d, OrderType.outbound, heading: '🚚 今日出货 ($d)');
     }
     if (_inTodayIntent.hasMatch(s)) {
-      return _ordersOn(Fmt.isoDate(today), Fmt.isoDate(today), OrderType.inbound);
+      final String d = Fmt.isoDate(today);
+      return _ordersOn(d, d, OrderType.inbound, heading: '📥 今日入库 ($d)');
     }
     final RegExpMatch? history = _historyIntent.firstMatch(s);
     if (history != null) {
       final String date = history.group(1)!;
-      return _ordersOn(date, date, OrderType.outbound);
+      return _ordersOn(date, date, OrderType.outbound, heading: '🗒 历史订单 ($date)');
     }
     if (_yesterdayIntent.hasMatch(s)) {
       final String day = Fmt.isoDate(today.subtract(const Duration(days: 1)));
-      return _ordersOn(day, day, null);
+      return _ordersOn(day, day, null, heading: '📅 昨日订单一览 ($day)');
     }
     if (_todayIntent.hasMatch(s)) {
-      return _ordersOn(Fmt.isoDate(today), Fmt.isoDate(today), null);
+      final String d = Fmt.isoDate(today);
+      return _ordersOn(d, d, null, heading: '📅 今日订单一览 ($d)');
     }
     final LocalResult? sku = await _bySku(s);
     if (sku != null) return sku;
@@ -131,7 +173,12 @@ class LocalQueryEngine {
     );
   }
 
-  Future<LocalResult> _ordersOn(String from, String to, OrderType? type) async {
+  Future<LocalResult> _ordersOn(
+    String from,
+    String to,
+    OrderType? type, {
+    String heading = '',
+  }) async {
     final Paged<Order> page = (await _repos.orders.list(
       page: 1,
       pageSize: 50,
@@ -143,6 +190,7 @@ class LocalQueryEngine {
     return LocalResult(
       kind: LocalKind.orders,
       title: from == to ? from : '$from → $to',
+      heading: heading,
       note: type?.name ?? '',
       count: page.count,
       orders: page.rows,

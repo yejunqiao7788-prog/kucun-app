@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:record/record.dart';
@@ -550,12 +551,16 @@ class _AiScreenState extends State<AiScreen> {
         final List<Order> rows = want == null
             ? result.orders
             : result.orders.where((Order o) => o.type == want).toList(growable: false);
-        return _orderRows(
+        final List<Widget> list = _orderRows(
           l10n,
           title: result.title,
           note: l10n.aiCountOrders(want == null ? result.count : rows.length),
           orders: rows,
         );
+        // 卡片列表保留，下面再挂一份网页端同款纯文本块（可复制去微信/Telegram）。
+        final String block = shipText(result.heading, rows);
+        if (block.isEmpty) return list;
+        return <Widget>[...list, const VGap(14), _CopyableBlock(text: block, l10n: l10n)];
       case LocalKind.products:
         return _productRows(l10n, note: result.note, rows: result.products);
       case LocalKind.logs:
@@ -822,6 +827,82 @@ class _Composer extends StatelessWidget {
                   row,
                 ],
               ),
+      ),
+    );
+  }
+}
+
+// ——— 文本块本体在 local_query_engine.dart 的 shipText（answerOrders 的复刻），这里只管展示 ———
+
+class _CopyableBlock extends StatefulWidget {
+  const _CopyableBlock({required this.text, required this.l10n});
+
+  final String text;
+  final L10n l10n;
+
+  @override
+  State<_CopyableBlock> createState() => _CopyableBlockState();
+}
+
+class _CopyableBlockState extends State<_CopyableBlock> {
+  bool _copied = false;
+  Timer? _copiedTick;
+
+  @override
+  void dispose() {
+    _copiedTick?.cancel();
+    super.dispose();
+  }
+
+  // 网页端同款：复制后按钮变对勾 1.5 秒再复原。
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.text));
+    if (!mounted) return;
+    setState(() => _copied = true);
+    _copiedTick?.cancel();
+    _copiedTick = Timer(const Duration(milliseconds: 1500), () {
+      if (mounted) setState(() => _copied = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      accent: AppInk.ai,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  widget.l10n.aiTextVersion,
+                  style: const TextStyle(
+                    fontSize: AppType.foot,
+                    fontWeight: AppType.semi,
+                    color: AppInk.ai,
+                  ),
+                ),
+              ),
+              RoundIconButton(
+                icon: _copied ? Icons.check_rounded : Icons.copy_rounded,
+                size: 34,
+                color: _copied ? AppInk.success : AppInk.ai,
+                tooltip: widget.l10n.actCopy,
+                onPressed: _copy,
+              ),
+            ],
+          ),
+          const VGap(8),
+          SelectableText(
+            widget.text,
+            style: const TextStyle(
+              fontSize: AppType.foot,
+              height: 1.55,
+              color: AppInk.textPrimary,
+            ),
+          ),
+        ],
       ),
     );
   }
