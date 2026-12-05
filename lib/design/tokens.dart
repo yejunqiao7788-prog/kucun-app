@@ -46,6 +46,31 @@ class AppInk {
   /// 用模块色铺一层很淡的底，代替阴影来区分卡片。
   static Color tint(Color color, {double alpha = 0.10}) =>
       color.withValues(alpha: alpha);
+
+  /// 备货分类配色：库里的分类没有颜色字段，约定就住在这一端 ——
+  /// 按分类名做稳定哈希取十色之一，同一分类在任何单、任何设备永远同色。
+  static const List<Color> _categoryPalette = <Color>[
+    Color(0xFF0FB5A6),
+    Color(0xFFFF7A45),
+    Color(0xFF7C5CFF),
+    Color(0xFF12B76A),
+    Color(0xFFFF3D9A),
+    Color(0xFF00B8E6),
+    Color(0xFFF5A524),
+    Color(0xFF6366F1),
+    Color(0xFFE5484D),
+    Color(0xFF84CC16),
+  ];
+
+  static Color categoryColor(String name) {
+    final String key = name.trim();
+    if (key.isEmpty) return textTertiary;
+    int hash = 0;
+    for (final int unit in key.codeUnits) {
+      hash = (hash * 31 + unit) & 0x7FFFFFFF;
+    }
+    return _categoryPalette[hash % _categoryPalette.length];
+  }
 }
 
 /// Apple 标准的减速曲线：起步快、收尾长，接近物理感。

@@ -44,9 +44,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v2.1.17
-          name: "TorgSeek库存 v2.1.17"
-          body: "AI 助手查订单，下面多出一块「文本版 · 与网页端同款」：和网页端点今日出货出来的字一模一样 —— 🚚 标题、共几单几件、每单 📄 单号客户、几项几件、逐行「名称（码） × 数量」，备注带着，无数据/空段也和网页同字。右上角一键复制（按下去变对勾），贴微信、Telegram 直接发；卡片列表照旧，点单还能跳详情。今日出库、今日入库、历史订单、今日/昨日一览五类查询全覆盖。"
+          tag_name: v2.1.18
+          name: "TorgSeek库存 v2.1.18"
+          body: "备货清单每个分类一条自己的颜色：每一行左边多了一根竖色条，同一个分类不管出现在哪张单、哪台手机上永远是同一个颜色（按分类名定色，共十色，没分类的走灰）——大单配货扫一眼颜色就知道哪个柜要拿几样，不用逐行读柜名了。行顺序照旧不动（下标是与网页端共用的勾选坐标），过滤框、消除标记、乐观勾选都不受影响。"
           files: build/app/outputs/flutter-apk/app-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -839,6 +839,18 @@ class _PickingLine extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: <Widget>[
+          // 分类竖色条：同分类恒同色，大单扫色就能看出每柜要配几样。
+          SizedBox(
+            height: 34,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppInk.categoryColor(item.categoryName ?? ''),
+                borderRadius: BorderRadius.circular(2),
+              ),
+              child: const SizedBox(width: 4),
+            ),
+          ),
+          const HGap(8),
           Icon(
             done ? Icons.check_circle_rounded : Icons.circle_outlined,
             size: 18,
