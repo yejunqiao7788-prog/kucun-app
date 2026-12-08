@@ -428,16 +428,29 @@ class OrderRepo {
         .toList();
   }
 
-  Future<List<ProductHistoryEntry>> productHistory(String productId, {int limit = 20}) async {
+  /// 商品的出入库流水（按订单行展开，不是订单）。
+  /// productId 与 sku 两路都要传：商品被软删后 order_items.product_id 置空、
+  /// 只剩 SKU 快照，服务端按两路合并去重才不漏那批行（网页端同口径）。
+  Future<Paged<ProductHistoryEntry>> productHistory({
+    required String productId,
+    required String sku,
+    int page = 1,
+    int limit = 20,
+    OrderType? type,
+  }) async {
     final Object? data = await _get(
       api,
       '/orders/product-history',
-      query: <String, Object?>{'productId': productId, 'limit': limit},
+      query: <String, Object?>{
+        'productId': productId,
+        'sku': sku,
+        'page': page,
+        'limit': limit,
+        if (type != null) 'type': type.name,
+      },
       tenant: tenant,
     );
-    return JsonMap.rawListOf(data, <String>['orders', 'data'])
-        .map(ProductHistoryEntry.new)
-        .toList();
+    return Paged.of<ProductHistoryEntry>(data, ProductHistoryEntry.new);
   }
 
   /// 拍照录单：`image` 必须是 `data:image/...` 的 data URL（服务端 4 MB 上限），

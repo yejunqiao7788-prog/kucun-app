@@ -14,6 +14,7 @@ import '../../design/widgets/state_views.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../state/app_state.dart';
 import '../../state/value_loader.dart';
+import 'product_history_screen.dart';
 
 /// 商品编辑器。
 ///
@@ -67,9 +68,15 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
 
   /// 成交行只在编辑已有商品时才有意义，新建态不构造这个加载器。
   late final ValueLoader<List<ProductHistoryEntry>> _history =
-      ValueLoader<List<ProductHistoryEntry>>(
-    () => context.read<AppState>().repos.orders.productHistory(widget.product!.id, limit: 8),
-  );
+      ValueLoader<List<ProductHistoryEntry>>(() async {
+    final Paged<ProductHistoryEntry> page =
+        await context.read<AppState>().repos.orders.productHistory(
+              productId: widget.product!.id,
+              sku: widget.product!.sku,
+              limit: 8,
+            );
+    return page.rows;
+  });
 
   bool get _isNew => widget.product == null;
 
@@ -491,6 +498,15 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
       note: (!_history.loading && !historyFailed && rows.isNotEmpty)
           ? l10n.prodHistoryNote(rows.length)
           : null,
+      trailing: rows.isEmpty
+          ? null
+          : TextAction(
+              label: l10n.prodHistoryAll,
+              onPressed: () => pushSheet<void>(
+                context,
+                child: ProductHistoryScreen(product: widget.product!),
+              ),
+            ),
       children: <Widget>[
         const VGap(4),
         if (_history.loading)
@@ -531,6 +547,7 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
     required Color accent,
     required List<Widget> children,
     String? note,
+    Widget? trailing,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
@@ -539,7 +556,7 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            SectionHeader(title: title, accent: accent, subtitle: note),
+            SectionHeader(title: title, accent: accent, subtitle: note, trailing: trailing),
             ...children,
           ],
         ),

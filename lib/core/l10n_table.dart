@@ -404,6 +404,8 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'prod_shoot_camera': <String>['拍照', 'Take photo', 'Зробити фото', 'Chụp ảnh'],
   'prod_shoot_album': <String>['从相册选择', 'Choose from album', 'Обрати з галереї', 'Chọn từ album'],
   'prod_history': <String>['最近成交', 'Recent order lines', 'Останні рядки замовлень', 'Dòng đơn gần đây'],
+  'prod_history_title': <String>['出入库记录', 'Stock movements', 'Рух товару', 'Xuất nhập kho'],
+  'prod_history_all': <String>['查看全部', 'See all', 'Показати всі', 'Xem tất cả'],
   'prod_history_note': <String>['该商品最近 {n} 笔出入行', 'Last {n} lines of this product', 'Останні {n} рядків цього товару', '{n} dòng gần nhất của sản phẩm này'],
   'prod_history_empty': <String>['该商品还没有成交记录', 'This product has no order lines yet', 'У цього товару ще немає рядків замовлень', 'Sản phẩm này chưa có dòng đơn nào'],
   'prod_images_max': <String>['最多 5 张照片', 'Up to 5 photos', 'До 5 фото', 'Tối đa 5 ảnh'],

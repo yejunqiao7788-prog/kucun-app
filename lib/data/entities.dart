@@ -216,10 +216,13 @@ class OrderItem extends JsonMap {
 class ProductHistoryEntry extends JsonMap {
   const ProductHistoryEntry(super.json);
 
+  String get orderId => asStringOr('order_id', '');
   String get orderNumber => asStringOr('order_number', '—');
   OrderType get type => OrderType.parse(asString('type'));
   DateTime? get orderDate => asDate('order_date');
   int get quantity => asIntOr('quantity', 0);
+  double get unitPrice => asDoubleOr('unit_price', 0);
+  double get subtotal => asDoubleOr('subtotal', 0);
   String get customerName => asStringOr('customer_name', '');
   String? get notes => asString('notes');
 }

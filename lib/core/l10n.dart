@@ -509,6 +509,8 @@ class L10n {
   String get prodShootCamera => raw('prod_shoot_camera');
   String get prodShootAlbum => raw('prod_shoot_album');
   String get prodHistory => raw('prod_history');
+  String get prodHistoryTitle => raw('prod_history_title');
+  String get prodHistoryAll => raw('prod_history_all');
   String prodHistoryNote(Object n) => fill('prod_history_note', <String, Object>{'n': n});
   String get prodHistoryEmpty => raw('prod_history_empty');
   String get prodImagesMax => raw('prod_images_max');

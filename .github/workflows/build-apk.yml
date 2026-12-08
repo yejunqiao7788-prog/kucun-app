@@ -44,9 +44,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v2.1.18
-          name: "TorgSeek库存 v2.1.18"
-          body: "备货清单每个分类一条自己的颜色：每一行左边多了一根竖色条，同一个分类不管出现在哪张单、哪台手机上永远是同一个颜色（按分类名定色，共十色，没分类的走灰）——大单配货扫一眼颜色就知道哪个柜要拿几样，不用逐行读柜名了。行顺序照旧不动（下标是与网页端共用的勾选坐标），过滤框、消除标记、乐观勾选都不受影响。"
+          tag_name: v2.1.19
+          name: "TorgSeek库存 v2.1.19"
+          body: "商品详情里的「最近成交」升级成完整出入库记录：编辑页还是 8 行预览，标题旁多了「查看全部」，点进去是这支货的全部出入库流水 —— 50 条一页往下滑自动翻页，顶部可切「全部 / 出库 / 入库」，每行带方向数量（入库 +N、出库 −N）和金额，点一行直接进那张订单。商品被删过也不怕漏：现在按商品 ID 和 SKU 两路一起查，只剩 SKU 快照的历史行照样找得到。"
           files: build/app/outputs/flutter-apk/app-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
